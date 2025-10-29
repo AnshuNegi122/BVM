@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lovart.ai Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the page */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #E0E0E0;
+        }
+
+        /* Gradient text effect */
+        .gradient-text {
+            background: linear-gradient(90deg, #A774F2, #65B4F2, #53F2B3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+
+        /* Glow effect for buttons and elements */
+        .glow-button {
+            box-shadow: 0 0 15px 0px rgba(167, 116, 242, 0.4);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 25px 5px rgba(167, 116, 242, 0.5);
+        }
+
+        /* Base styles for scroll animations */
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        /* The state when the element is visible */
+        .scroll-animate.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Staggered animation delay */
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Background Video -->
+    <div class="absolute top-0 left-0 w-full h-screen z-[-1] overflow-hidden">
+        <video autoplay muted loop playsinline class="w-full h-full object-cover opacity-20">
+            <source src="https://videos.pexels.com/video-files/857035/857035-hd_1920_1080_25fps.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="absolute top-0 left-0 w-full h-full bg-black/50"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-50 p-4 md:p-6 backdrop-blur-sm bg-black/20 border-b border-gray-800/50">
+        <div class="container mx-auto flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-2">
+                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-white">
+                    <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 7L12 12L22 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 12V22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1 class="text-xl font-bold text-white">Lovart</h1>
+            </div>
+            <!-- CTA Button -->
+            <button class="bg-white text-black px-4 py-2 rounded-full font-semibold text-sm hover:bg-gray-200 transition-colors">
+                Get Started
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="h-screen flex items-center justify-center text-center relative px-4">
+            <div class="flex flex-col items-center max-w-4xl mx-auto">
+                <div class="scroll-animate is-visible">
+                    <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-tight">
+                        Create Stunning Visuals <br> with <span class="gradient-text">Generative AI</span>
+                    </h1>
+                </div>
+                <div class="scroll-animate is-visible delay-1">
+                    <p class="mt-6 text-lg md:text-xl text-gray-400 max-w-2xl">
+                        Unleash your creativity with our state-of-the-art AI image generation platform. Turn simple text prompts into breathtaking works of art in seconds.
+                    </p>
+                </div>
+                <div class="scroll-animate is-visible delay-2">
+                    <button class="mt-8 bg-gradient-to-r from-[#A774F2] to-[#65B4F2] text-white px-8 py-4 rounded-full font-bold text-lg glow-button transition-all duration-300 transform hover:scale-105">
+                        Start Creating for Free
+                    </button>
+                </div>
+            </div>
+             <!-- Scroll Down Indicator -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-gray-500 text-sm flex flex-col items-center space-y-2 animate-bounce">
+                <span>Scroll Down</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </div>
+        </section>
+
+        <!-- Logo Cloud -->
+        <section class="py-12 sm:py-20 px-4">
+            <div class="container mx-auto text-center scroll-animate">
+                <p class="text-gray-500">TRUSTED BY LEADING CREATORS & BRANDS</p>
+                <div class="mt-8 flex justify-center items-center flex-wrap gap-x-8 gap-y-6 md:gap-x-12 opacity-60">
+                    <p class="text-2xl font-bold">TechCorp</p>
+                    <p class="text-2xl font-bold">InnovateIO</p>
+                    <p class="text-2xl font-bold">Quantum</p>
+                    <p class="text-2xl font-bold">Artisan</p>
+                    <p class="text-2xl font-bold">FutureVision</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Feature 1: Image Grid -->
+        <section class="py-12 sm:py-20 px-4">
+            <div class="container mx-auto grid md:grid-cols-2 gap-12 items-center">
+                <div class="scroll-animate">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">From Idea to Masterpiece</h2>
+                    <p class="mt-4 text-gray-400 text-lg">
+                        Describe anything you can imagine. Our advanced AI model interprets your prompts with incredible accuracy, generating unique images that match your vision. Explore styles, concepts, and compositions effortlessly.
+                    </p>
+                     <button class="mt-6 border border-gray-700 hover:bg-gray-800/50 text-white px-6 py-3 rounded-full font-semibold transition-colors">
+                        Learn More
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <img src="https://placehold.co/600x600/1a1a1a/ffffff?text=Abstract+Wave" alt="AI Generated Art 1" class="rounded-xl aspect-square object-cover scroll-animate delay-1">
+                    <img src="https://placehold.co/600x600/1a1a1a/ffffff?text=Cyber+City" alt="AI Generated Art 2" class="rounded-xl aspect-square object-cover scroll-animate delay-2">
+                    <img src="https://placehold.co/600x600/1a1a1a/ffffff?text=Forest+Spirit" alt="AI Generated Art 3" class="rounded-xl aspect-square object-cover scroll-animate delay-3">
+                    <img src="https://placehold.co/600x600/1a1a1a/ffffff?text=Cosmic+Whale" alt="AI Generated Art 4" class="rounded-xl aspect-square object-cover scroll-animate delay-4">
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 2: Infinite Styles -->
+        <section class="py-12 sm:py-20 px-4">
+            <div class="container mx-auto text-center max-w-4xl">
+                <div class="scroll-animate">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">Infinite Styles at Your Fingertips</h2>
+                    <p class="mt-4 text-gray-400 text-lg">
+                        Whether you need photorealistic images, cartoon characters, architectural designs, or abstract art, Lovart has a style for you. Mix and match to create truly unique visuals.
+                    </p>
+                </div>
+                <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 scroll-animate">
+                     <div class="relative overflow-hidden rounded-xl">
+                        <img src="https://placehold.co/400x600/1a1a1a/ffffff?text=Photorealistic" alt="Photorealistic" class="object-cover w-full h-full">
+                        <div class="absolute inset-0 bg-black/30 flex items-end p-4"><span class="font-bold text-white text-lg">Photorealistic</span></div>
+                     </div>
+                     <div class="relative overflow-hidden rounded-xl">
+                        <img src="https://placehold.co/400x600/1a1a1a/ffffff?text=Anime" alt="Anime" class="object-cover w-full h-full">
+                        <div class="absolute inset-0 bg-black/30 flex items-end p-4"><span class="font-bold text-white text-lg">Anime</span></div>
+                     </div>
+                     <div class="relative overflow-hidden rounded-xl">
+                        <img src="https://placehold.co/400x600/1a1a1a/ffffff?text=3D+Model" alt="3D Model" class="object-cover w-full h-full">
+                        <div class="absolute inset-0 bg-black/30 flex items-end p-4"><span class="font-bold text-white text-lg">3D Model</span></div>
+                     </div>
+                     <div class="relative overflow-hidden rounded-xl">
+                        <img src="https://placehold.co/400x600/1a1a1a/ffffff?text=Impressionism" alt="Impressionism" class="object-cover w-full h-full">
+                        <div class="absolute inset-0 bg-black/30 flex items-end p-4"><span class="font-bold text-white text-lg">Impressionism</span></div>
+                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="py-20 sm:py-32 px-4">
+            <div class="container mx-auto text-center max-w-3xl scroll-animate">
+                 <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                    Ready to Create?
+                </h2>
+                <p class="mt-6 text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
+                    Join thousands of creators, artists, and developers. Sign up today and get free credits to start your creative journey.
+                </p>
+                <button class="mt-8 bg-gradient-to-r from-[#A774F2] to-[#65B4F2] text-white px-8 py-4 rounded-full font-bold text-lg glow-button transition-all duration-300 transform hover:scale-105">
+                    Sign Up Now
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800/50 py-12 px-4">
+        <div class="container mx-auto text-center text-gray-500">
+             <p>&copy; 2025 Lovart.ai Clone. All Rights Reserved.</p>
+             <div class="mt-4 flex justify-center space-x-6">
+                <a href="#" class="hover:text-white transition-colors">Terms</a>
+                <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                <a href="#" class="hover:text-white transition-colors">Contact</a>
+             </div>
+        </div>
+    </footer>
+
+
+    <script>
+        // JavaScript for scroll animations
+        document.addEventListener("DOMContentLoaded", function() {
+            const animatedElements = document.querySelectorAll('.scroll-animate');
+
+            if ("IntersectionObserver" in window) {
+                const observer = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            // Optional: stop observing once it's visible
+                            // observer.unobserve(entry.target);
+                        }
+                    });
+                }, {
+                    threshold: 0.1 // Trigger when 10% of the element is visible
+                });
+
+                animatedElements.forEach(el => {
+                    observer.observe(el);
+                });
+            } else {
+                // Fallback for older browsers
+                animatedElements.forEach(el => {
+                    el.classList.add('is-visible');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

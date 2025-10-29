@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BVM - Crafting Digital Experiences</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0B0F19; /* Dark blue-slate */
+            color: #cbd5e1; /* Lighter text for better contrast */
+        }
+
+        /* Gradient text effect */
+        .gradient-text {
+            background: linear-gradient(90deg, #a855f7, #6366f1); /* Purple to Indigo */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+
+        /* Gradient background effect */
+        .gradient-bg {
+            background: linear-gradient(90deg, #a855f7, #6366f1); /* Purple to Indigo */
+        }
+
+        /* Glow effect for buttons */
+        .glow-button {
+            box-shadow: 0 0 20px 0px rgba(168, 85, 247, 0.5); /* Purple glow */
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 30px 5px rgba(168, 85, 247, 0.6); /* Stronger purple glow */
+        }
+        
+        /* Glassmorphism effect */
+        .glassmorphism {
+            background: rgba(23, 30, 48, 0.6); /* Darker, semi-transparent slate */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 116, 139, 0.3); /* Slate border */
+            border-radius: 1rem; /* 16px */
+        }
+
+        /* Mouse spotlight effect */
+        #spotlight {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%); /* Faint purple spotlight */
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+            z-index: 0;
+            opacity: 0;
+        }
+
+        body:hover #spotlight {
+            opacity: 1;
+        }
+
+        /* Base styles for scroll animations (Lovart style) */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .scroll-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Staggered animation delay */
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+
+
+        /* --- 3D Project Carousel Styles --- */
+        .project-carousel-wrapper {
+            position: relative;
+        }
+        .project-carousel {
+            position: relative;
+            width: 320px; /* Card width */
+            height: 420px; /* Card height */
+            margin: 0 auto;
+            perspective: 1200px;
+            transform-style: preserve-3d;
+        }
+        .project-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a1a;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            user-select: none;
+            cursor: grab;
+            transition: transform 0.5s ease, opacity 0.5s ease, z-index 0.5s ease;
+            will-change: transform, opacity;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            background-color: #171E30; /* Dark slate */
+        }
+        .project-card img {
+            width: 100%;
+            height: 70%; /* Image takes top part */
+            object-fit: cover;
+            pointer-events: none;
+        }
+        .project-card-content {
+            padding: 1.25rem; /* 20px */
+            height: 30%;
+        }
+        .project-card-content h4 {
+            font-size: 1.25rem; /* 20px */
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem; /* 8px */
+        }
+        .project-card-content p {
+            font-size: 0.875rem; /* 14px */
+            color: #94a3b8; /* Slate 400 */
+        }
+
+        /* Card states */
+        .card-center {
+            transform: translateX(0) translateZ(0) rotateY(0);
+            opacity: 1;
+            z-index: 10;
+        }
+        .card-left {
+            transform: translateX(-45%) translateZ(-200px) rotateY(35deg);
+            opacity: 0.7;
+            z-index: 5;
+        }
+        .card-right {
+            transform: translateX(45%) translateZ(-200px) rotateY(-35deg);
+            opacity: 0.7;
+            z-index: 5;
+        }
+        .card-hide-left {
+            transform: translateX(-70%) translateZ(-400px) rotateY(45deg);
+            opacity: 0;
+            z-index: 1;
+        }
+        .card-hide-right {
+            transform: translateX(70%) translateZ(-400px) rotateY(-45deg);
+            opacity: 0;
+            z-index: 1;
+        }
+        /* Navigation Buttons */
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            z-index: 20;
+        }
+        .carousel-nav:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .carousel-nav.prev {
+            left: -60px;
+        }
+        .carousel-nav.next {
+            right: -60px;
+        }
+        @media (max-width: 767px) {
+            .carousel-nav.prev { left: -10px; }
+            .carousel-nav.next { right: -10px; }
+            .project-carousel { height: 380px; } /* Adjust height for mobile */
+        }
+
+        /* Improved Service Card Style */
+        .service-card {
+            background-color: #171E30; /* Dark slate */
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 1rem; /* 16px */
+            padding: 2rem; /* 32px */
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease-in-out;
+        }
+        .service-card:before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.4s ease-in-out;
+            transform: scale(0.5);
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(168, 85, 247, 0.4); /* Purple border on hover */
+        }
+        .service-card:hover:before {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .service-card .service-icon {
+            transition: transform 0.3s ease;
+        }
+        .service-card:hover .service-icon {
+            transform: scale(1.1);
+        }
+
+        /* Testimonial Card Style */
+        .testimonial-card {
+            background-color: #171E30; /* Dark slate */
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 1rem; /* 16px */
+            padding: 2rem; /* 32px */
+            position: relative;
+        }
+        .testimonial-card .quote-icon {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            color: rgba(168, 85, 247, 0.3); /* Muted purple */
+        }
+
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Mouse Spotlight -->
+    <div id="spotlight"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-50 p-4 md:p-6 backdrop-blur-md bg-slate-900/30 border-b border-slate-700/50">
+        <div class="container mx-auto flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="flex items-center space-x-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-white">
+                    <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 7L12 12L22 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 12V22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1 class="text-xl font-bold text-white">BVM</h1>
+            </a>
+            
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#about" class="text-slate-300 hover:text-white transition-colors">About</a>
+                <a href="#services" class="text-slate-300 hover:text-white transition-colors">Services</a>
+                <a href="#work" class="text-slate-300 hover:text-white transition-colors">Work</a>
+                <a href="#pricing" class="text-slate-300 hover:text-white transition-colors">Pricing</a>
+                <a href="#contact" class="text-slate-300 hover:text-white transition-colors">Contact</a>
+            </nav>
+
+            <!-- CTA Button -->
+            <a href="#contact" class="hidden md:inline-block bg-white text-slate-900 px-5 py-2 rounded-full font-semibold text-sm hover:bg-slate-200 transition-colors">
+                Let's Build Together
+            </a>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden text-white" aria-label="Open menu">
+                <i data-lucide="menu" class="h-6 w-6"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-slate-900 z-50 p-6">
+            <div class="flex justify-between items-center mb-12">
+                <h1 class="text-xl font-bold text-white">BVM</h1>
+                <button id="mobile-menu-close" class="text-white" aria-label="Close menu">
+                    <i data-lucide="x" class="h-6 w-6"></i>
+                </button>
+            </div>
+            <nav class="flex flex-col space-y-6 text-center">
+                <a href="#about" class="text-2xl text-slate-300 hover:text-white transition-colors mobile-menu-link">About</a>
+                <a href="#services" class="text-2xl text-slate-300 hover:text-white transition-colors mobile-menu-link">Services</a>
+                <a href="#work" class="text-2xl text-slate-300 hover:text-white transition-colors mobile-menu-link">Work</a>
+                <a href="#pricing" class="text-2xl text-slate-300 hover:text-white transition-colors mobile-menu-link">Pricing</a>
+                <a href="#contact" class="text-2xl text-slate-300 hover:text-white transition-colors mobile-menu-link">Contact</a>
+                <a href="#contact" class="mt-8 inline-block bg-white text-slate-900 px-6 py-3 rounded-full font-semibold text-lg transition-colors mobile-menu-link">
+                    Let's Build Together
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center justify-center text-center relative px-4 pt-24 pb-12 overflow-hidden">
+            <!-- Background Video -->
+            <div class="absolute top-0 left-0 w-full h-full z-[-1] overflow-hidden">
+                <video autoplay muted loop playsinline class="w-full h-full object-cover opacity-10">
+                    <source src="https://videos.pexels.com/video-files/857035/857035-hd_1920_1080_25fps.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent"></div>
+            </div>
+
+            <div class="flex flex-col items-center max-w-4xl mx-auto">
+                <div class="scroll-reveal is-visible">
+                    <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-tight">
+                        Building Modern Websites <br> with <span class="gradient-text">Heart & Precision</span>
+                    </h1>
+                </div>
+                <div class="scroll-reveal is-visible delay-1">
+                    <p class="mt-6 text-lg md:text-xl text-slate-400 max-w-2xl">
+                        We're BVM, a passionate team of freelance developers. We turn your ideas into stunning, high-performance digital experiences that connect with your audience.
+                    </p>
+                </div>
+                <div class="scroll-reveal is-visible delay-2 flex flex-wrap justify-center gap-4">
+                    <a href="#work" class="mt-8 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-8 py-4 rounded-full font-bold text-lg glow-button transition-all duration-300 transform hover:scale-105">
+                        Explore Our Work
+                    </a>
+                    <a href="#contact" class="mt-8 bg-slate-700/50 border border-slate-600 text-white px-8 py-4 rounded-full font-bold text-lg transition-all duration-300 transform hover:bg-slate-700 hover:scale-105">
+                        Let's Talk
+                    </a>
+                </div>
+            </div>
+             <!-- Scroll Down Indicator -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-gray-500 text-sm flex flex-col items-center space-y-2 animate-bounce opacity-50">
+                <span>Scroll Down</span>
+                <i data-lucide="arrow-down" class="h-5 w-5"></i>
+            </div>
+        </section>
+
+        <!-- Logo Cloud -->
+        <section class="py-12 sm:py-20 px-4">
+            <div class="container mx-auto text-center scroll-reveal">
+                <p class="text-sm font-semibold text-slate-500 uppercase tracking-widest">TRUSTED BY LEADING BRANDS</p>
+                <div class="mt-8 flex justify-center items-center flex-wrap gap-x-10 gap-y-6 md:gap-x-16 opacity-40 grayscale">
+                    <p class="text-2xl font-bold">TechCorp</p>
+                    <p class="text-2xl font-bold">InnovateIO</p>
+                    <p class="text-2xl font-bold">Quantum</p>
+                    <p class="text-2xl font-bold">Artisan</p>
+                    <p class="text-2xl font-bold">FutureVision</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- About Section (Feature 1 from Lovart) -->
+        <section id="about" class="py-12 sm:py-20 px-4">
+            <div class="container mx-auto">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="scroll-reveal">
+                        <span class="text-sm font-semibold text-purple-400 uppercase tracking-widest">About BVM</span>
+                        <h2 class="text-3xl md:text-4xl font-bold text-white mt-2">Our Philosophy</h2>
+                        <p class="mt-4 text-slate-400 text-lg">
+                            We blend creativity, technology, and empathy. Our philosophy is simple: build websites we are proud of, for clients we believe in. We're not just a service; we're your dedicated partner in digital success.
+                        </p>
+                        <ul class="mt-6 space-y-3 text-slate-300">
+                            <li class="flex items-center space-x-3"><i data-lucide="check-circle" class="h-5 w-5 text-purple-400"></i><span>Collaborative & Transparent</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check-circle" class="h-5 w-5 text-purple-400"></i><span>Driven by Quality & Precision</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check-circle" class="h-5 w-5 text-purple-400"></i><span>Focused on Your Success</span></li>
+                        </ul>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <img src="https://placehold.co/600x600/1e293b/a855f7?text=Abstract+Design" alt="BVM Project 1" class="rounded-xl aspect-square object-cover scroll-reveal delay-1">
+                        <img src="https://placehold.co/600x600/1e293b/a855f7?text=Web+Dashboard" alt="BVM Project 2" class="rounded-xl aspect-square object-cover scroll-reveal delay-2">
+                        <img src="https://placehold.co/600x600/1e293b/a855f7?text=Mobile+App" alt="BVM Project 3" class="rounded-xl aspect-square object-cover scroll-reveal delay-3">
+                        <img src="https://placehold.co/600x600/1e293b/a855f7?text=Branding" alt="BVM Project 4" class="rounded-xl aspect-square object-cover scroll-reveal delay-4">
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Why Choose Us Section -->
+        <section id="why-us" class="py-20 sm:py-32 px-4 bg-slate-900/30 scroll-reveal">
+            <div class="container mx-auto max-w-6xl">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white">Why <span class="gradient-text">Choose Us</span></h2>
+                    <p class="max-w-3xl mx-auto text-lg text-slate-400 mt-4">We're more than just developers. We're partners.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <!-- Feature 1 -->
+                    <div class="glassmorphism rounded-xl p-8 relative overflow-hidden group">
+                        <div class="absolute -top-4 -right-4 w-24 h-24 text-slate-700/50 group-hover:text-purple-500/30 transition-all duration-300">
+                            <i data-lucide="clock" class="w-full h-full"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20">
+                                <i data-lucide="clock" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">On-Time Delivery</h3>
+                            <p class="text-slate-400">We respect your timeline. Our agile process ensures we deliver high-quality work, on schedule.</p>
+                        </div>
+                    </div>
+                    <!-- Feature 2 -->
+                    <div class="glassmorphism rounded-xl p-8 relative overflow-hidden group">
+                        <div class="absolute -top-4 -right-4 w-24 h-24 text-slate-700/50 group-hover:text-purple-500/30 transition-all duration-300">
+                            <i data-lucide="message-square" class="w-full h-full"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20">
+                                <i data-lucide="message-square" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">Transparent Communication</h3>
+                            <p class="text-slate-400">No jargon, no hidden fees. We believe in clear, honest, and continuous communication.</p>
+                        </div>
+                    </div>
+                    <!-- Feature 3 -->
+                    <div class="glassmorphism rounded-xl p-8 relative overflow-hidden group">
+                        <div class="absolute -top-4 -right-4 w-24 h-24 text-slate-700/50 group-hover:text-purple-500/30 transition-all duration-300">
+                            <i data-lucide="lightbulb" class="w-full h-full"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20">
+                                <i data-lucide="lightbulb" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">Creative Solutions</h3>
+                            <p class="text-slate-400">We love a good challenge. We combine innovative design with robust technology to solve your problems.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section (Redesigned) -->
+        <section id="services" class="py-20 sm:py-32 px-4">
+            <div class="container mx-auto max-w-6xl text-center mb-16">
+                <span class="text-sm font-semibold text-purple-400 uppercase tracking-widest">What We Do</span>
+                <h2 class="text-3xl md:text-5xl font-bold text-white mt-2">Our Services</h2>
+                <p class="max-w-3xl mx-auto text-lg text-slate-400 mt-4">We offer a complete suite of services to bring your digital vision to life, from concept to launch and beyond.</p>
+            </div>
+
+            <!-- Services Grid (Redesigned) -->
+            <div class="container mx-auto max-w-6xl px-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Service Card 1 -->
+                    <div class="service-card scroll-reveal">
+                        <div class="relative z-10">
+                            <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20 service-icon">
+                                <i data-lucide="code" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">Web Development</h3>
+                            <p class="text-slate-400">Fast, responsive, and scalable websites built with modern technologies like React, Vue, and Node.js.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Service Card 2 -->
+                    <div class="service-card scroll-reveal delay-1">
+                        <div class="relative z-10">
+                            <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20 service-icon">
+                                <i data-lucide="figma" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">UI/UX Design</h3>
+                            <p class="text-slate-400">Intuitive and beautiful user interfaces designed with your audience in mind. We use Figma for prototyping.</p>
+                        </div>
+                    </div>
+
+                    <!-- Service Card 3 -->
+                    <div class="service-card scroll-reveal delay-2">
+                        <div class="relative z-10">
+                           <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20 service-icon">
+                               <i data-lucide="palette" class="h-8 w-8 text-white"></i>
+                           </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">Branding & Identity</h3>
+                            <p class="text-slate-400">From logos to color palettes, we help you craft a brand identity that tells your unique story.</p>
+                        </div>
+                    </div>
+
+                    <!-- Service Card 4 -->
+                    <div class="service-card scroll-reveal delay-3">
+                        <div class="relative z-10">
+                             <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20 service-icon">
+                                <i data-lucide="shopping-cart" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">E-Commerce Solutions</h3>
+                            <p class="text-slate-400">Powerful online stores using Shopify, WooCommerce, or custom-built platforms.</p>
+                        </div>
+                     </div>
+
+                     <!-- Service Card 5 -->
+                    <div class="service-card scroll-reveal delay-4">
+                        <div class="relative z-10">
+                             <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20 service-icon">
+                               <i data-lucide="database" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">CMS & Business Solutions</h3>
+                            <p class="text-slate-400">Integrating content management systems (CMS) and custom tools to streamline your workflow.</p>
+                        </div>
+                     </div>
+
+                     <!-- Service Card 6 -->
+                    <div class="service-card scroll-reveal delay-5">
+                        <div class="relative z-10">
+                            <div class="w-16 h-16 mb-6 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20 service-icon">
+                                <i data-lucide="life-buoy" class="h-8 w-8 text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-3">Ongoing Support</h3>
+                            <p class="text-slate-400">We're here for the long haul. We offer retainers for maintenance, updates, and continued growth.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End of services grid -->
+        </section>
+
+        <!-- Portfolio Section -->
+        <section id="work" class="py-20 md:py-32 bg-slate-900/30 overflow-hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <span class="text-sm font-semibold text-purple-400 uppercase tracking-widest">Our Work</span>
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mt-2">Projects We're Proud Of</h2>
+                    <p class="mt-4 text-slate-400 max-w-2xl mx-auto">Drag, swipe, or use the buttons to explore our recent work.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12 lg:gap-24 items-center">
+                    <div class="text-center md:text-left order-2 md:order-1 scroll-reveal">
+                        <h3 id="project-name" class="text-3xl lg:text-4xl font-black text-white uppercase tracking-wide">Loading Project...</h3>
+                        <p id="project-type" class="text-xl font-bold gradient-text mt-2">--</p>
+                        <p id="project-description" class="text-slate-400 mt-4 max-w-md mx-auto md:mx-0 min-h-[72px]">Details about the current project will appear here.</p>
+                        
+                        <div class="mt-6">
+                            <strong class="font-semibold text-white">Tech Stack:</strong>
+                            <p id="project-stack" class="text-slate-400">Loading...</p>
+                        </div>
+                        
+                        <button class="mt-8 w-full md:w-auto bg-white text-slate-900 font-bold uppercase tracking-widest py-4 px-10 rounded-md hover:bg-slate-200 transition duration-300">
+                            View Case Study
+                        </button>
+                    </div>
+
+                    <div class="order-1 md:order-2 scroll-reveal">
+                        <div class="project-carousel-wrapper">
+                            <div class="project-carousel">
+                                <!-- Cards will be loaded by JS -->
+                            </div>
+                            <div id="prevBtn" class="carousel-nav prev">
+                                <i data-lucide="chevron-left" class="h-6 w-6 text-white"></i>
+                            </div>
+                            <div id="nextBtn" class="carousel-nav next">
+                                <i data-lucide="chevron-right" class="h-6 w-6 text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-20 sm:py-32 px-4">
+            <div class="container mx-auto max-w-6xl">
+                <div class="text-center mb-16 scroll-reveal">
+                    <span class="text-sm font-semibold text-purple-400 uppercase tracking-widest">Pricing</span>
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mt-2">Flexible Plans for Every Need</h2>
+                    <p class="max-w-3xl mx-auto text-lg text-slate-400 mt-4">Clear, transparent pricing to help you get started. We also offer custom quotes for unique projects.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Pricing Card 1: Starter -->
+                    <div class="glassmorphism rounded-xl p-8 flex flex-col scroll-reveal delay-1">
+                        <h3 class="text-2xl font-bold text-white">Starter</h3>
+                        <p class="text-slate-400 mt-2 mb-6">Perfect for landing pages or small business websites.</p>
+                        <p class="text-5xl font-extrabold text-white mb-6">$1,500+</p>
+                        <ul class="space-y-3 text-slate-300 mb-8 flex-grow">
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>1-3 Page Website</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Responsive Design</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Contact Form</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Basic SEO Setup</span></li>
+                        </ul>
+                        <a href="#contact" class="w-full text-center bg-slate-700/50 border border-slate-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 hover:bg-slate-700">Get Started</a>
+                    </div>
+                    
+                    <!-- Pricing Card 2: Pro (Highlighted) -->
+                    <div class="glassmorphism rounded-xl p-8 flex flex-col relative border-2 border-purple-500 scale-105 scroll-reveal delay-2">
+                        <span class="absolute -top-3 left-1/2 -translate-x-1/2 gradient-bg text-white text-xs font-bold uppercase tracking-wider px-4 py-1 rounded-full">Most Popular</span>
+                        <h3 class="text-2xl font-bold text-white">Pro</h3>
+                        <p class="text-slate-400 mt-2 mb-6">For growing businesses needing a custom, multi-page site.</p>
+                        <p class="text-5xl font-extrabold text-white mb-6">$4,000+</p>
+                        <ul class="space-y-3 text-slate-300 mb-8 flex-grow">
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>5-10 Page Website</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Custom UI/UX Design</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>CMS Integration (e.g., Sanity, Strapi)</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Advanced SEO & Analytics</span></li>
+                        </ul>
+                        <a href="#contact" class="w-full text-center gradient-bg text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 glow-button hover:scale-105">Choose Pro</a>
+                    </div>
+
+                    <!-- Pricing Card 3: Enterprise -->
+                    <div class="glassmorphism rounded-xl p-8 flex flex-col scroll-reveal delay-3">
+                        <h3 class="text-2xl font-bold text-white">Enterprise</h3>
+                        <p class="text-slate-400 mt-2 mb-6">For large-scale applications and e-commerce platforms.</p>
+                        <p class="text-5xl font-extrabold text-white mb-6">Let's Talk</p>
+                        <ul class="space-y-3 text-slate-300 mb-8 flex-grow">
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Custom E-commerce</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Bespoke Web Applications</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>API Integration</span></li>
+                            <li class="flex items-center space-x-3"><i data-lucide="check" class="h-5 w-5 text-purple-400"></i><span>Dedicated Support & Retainer</span></li>
+                        </ul>
+                        <a href="#contact" class="w-full text-center bg-slate-700/50 border border-slate-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 hover:bg-slate-700">Get a Quote</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section (New) -->
+        <section id="testimonials" class="py-20 sm:py-32 px-4 bg-slate-900/30">
+            <div class="container mx-auto max-w-6xl">
+                <div class="text-center mb-16 scroll-reveal">
+                    <span class="text-sm font-semibold text-purple-400 uppercase tracking-widest">Testimonials</span>
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mt-2">Kind Words From <span class="gradient-text">Our Clients</span></h2>
+                    <p class="max-w-3xl mx-auto text-lg text-slate-400 mt-4">We're proud to have built relationships, not just websites.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Testimonial 1 -->
+                    <div class="testimonial-card scroll-reveal">
+                        <i data-lucide="quote" class="h-12 w-12 quote-icon"></i>
+                        <p class="text-lg text-slate-300 relative z-10 italic mt-8 mb-6">"BVM didn't just build us a website; they built our new digital home. Their attention to detail and creative vision is unmatched."</p>
+                        <div class="flex items-center mt-6">
+                            <img src="https://placehold.co/50x50/a855f7/ffffff?text=AS" alt="Alice Smith" class="w-12 h-12 rounded-full object-cover">
+                            <div class="ml-4">
+                                <p class="font-bold text-white">Alice Smith</p>
+                                <p class="text-sm text-slate-400">CEO of Artisan Studio</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Testimonial 2 -->
+                    <div class="testimonial-card scroll-reveal delay-1">
+                        <i data-lucide="quote" class="h-12 w-12 quote-icon"></i>
+                        <p class="text-lg text-slate-300 relative z-10 italic mt-8 mb-6">"Working with BVM was a dream. They were communicative, incredibly talented, and delivered our project ahead of schedule."</p>
+                        <div class="flex items-center mt-6">
+                            <img src="https://placehold.co/50x50/a855f7/ffffff?text=MJ" alt="Mark Johnson" class="w-12 h-12 rounded-full object-cover">
+                            <div class="ml-4">
+                                <p class="font-bold text-white">Mark Johnson</p>
+                                <p class="text-sm text-slate-400">Founder of QuantumLeap AI</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Testimonial 3 -->
+                    <div class="testimonial-card scroll-reveal delay-2">
+                        <i data-lucide="quote" class="h-12 w-12 quote-icon"></i>
+                        <p class="text-lg text-slate-300 relative z-10 italic mt-8 mb-6">"The team's technical expertise and design sense are top-tier. They translated our complex vision into a simple, elegant solution."</p>
+                        <div class="flex items-center mt-6">
+                            <img src="https://placehold.co/50x50/a855f7/ffffff?text=SC" alt="Sarah Chen" class="w-12 h-12 rounded-full object-cover">
+                            <div class="ml-4">
+                                <p class="font-bold text-white">Sarah Chen</p>
+                                <p class="text-sm text-slate-400">CTO of FutureVision</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="py-20 sm:py-32 px-4">
+            <div class="container mx-auto text-center max-w-3xl scroll-reveal">
+                 <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                    Have a project in mind?
+                </h2>
+                <p class="mt-6 text-lg md:text-xl text-slate-400 max-w-2xl mx-auto">
+                    We'd love to hear about it. Let's get together and build something truly remarkable.
+                </p>
+                <a href="#contact" class="mt-8 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-8 py-4 rounded-full font-bold text-lg glow-button transition-all duration-300 transform hover:scale-105">
+                    Start Your Project
+                </a>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 sm:py-32 px-4 bg-slate-900/30">
+            <div class="container mx-auto max-w-4xl">
+                <div class="text-center mb-16 scroll-reveal">
+                    <span class="text-sm font-semibold text-purple-400 uppercase tracking-widest">Contact Us</span>
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mt-2">Let's Build Together</h2>
+                    <p class="max-w-3xl mx-auto text-lg text-slate-400 mt-4">We'd love to hear from you! Send us a message and we'll get back to you shortly.</p>
+                </div>
+                
+                <form id="contact-form" class="glassmorphism p-8 md:p-12 rounded-xl scroll-reveal">
+                    <div id="form-success" class="hidden bg-green-900/50 border border-green-700 text-green-300 p-4 rounded-lg mb-6">
+                        Your message has been sent successfully! We'll be in touch soon.
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-slate-300 mb-2">Full Name</label>
+                            <input type="text" id="name" name="name" required class="w-full bg-slate-700/50 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Jane Doe">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+                            <input type="email" id="email" name="email" required class="w-full bg-slate-700/50 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="jane@example.com">
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <label for="subject" class="block text-sm font-medium text-slate-300 mb-2">Subject</label>
+                        <input type="text" id="subject" name="subject" required class="w-full bg-slate-700/50 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="New Project Idea">
+                    </div>
+                    <div class="mt-6">
+                        <label for="message" class="block text-sm font-medium text-slate-300 mb-2">Message</label>
+                        <textarea id="message" name="message" rows="5" required class="w-full bg-slate-700/50 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Tell us about your project..."></textarea>
+                    </div>
+                    <div class="mt-8 text-center">
+                        <button type="submit" id="form-submit-btn" class="w-full md:w-auto bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-10 py-4 rounded-full font-bold text-lg glow-button transition-all duration-300 transform hover:scale-105">
+                            Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/50 py-12 px-4">
+        <div class="container mx-auto text-center text-slate-500">
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="hover:text-purple-400 transition-colors" aria-label="Twitter"><i data-lucide="twitter" class="h-5 w-5"></i></a>
+                <a href="#" class="hover:text-purple-400 transition-colors" aria-label="LinkedIn"><i data-lucide="linkedin" class="h-5 w-5"></i></a>
+                <a href="#" class="hover:text-purple-400 transition-colors" aria-label="GitHub"><i data-lucide="github" class="h-5 w-5"></i></a>
+                <a href="#" class="hover:text-purple-400 transition-colors" aria-label="Dribbble"><i data-lucide="dribbble" class="h-5 w-5"></i></a>
+            </div>
+            <p>&copy; 2025 BVM. All Rights Reserved.</p>
+            <p class="text-sm mt-2">Crafted with <span class="text-purple-400">&hearts;</span> by BVM</p>
+        </div>
+    </footer>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            lucide.createIcons();
+
+            // Mouse Spotlight Effect
+            const spotlight = document.getElementById('spotlight');
+            window.addEventListener('mousemove', (e) => {
+                spotlight.style.left = `${e.clientX}px`;
+                spotlight.style.top = `${e.clientY}px`;
+            });
+
+            // Mobile Menu
+            const menuButton = document.getElementById('mobile-menu-button');
+            const closeButton = document.getElementById('mobile-menu-close');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
+
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.remove('hidden');
+            });
+            closeButton.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+            mobileMenuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // JavaScript for scroll animations (Lovart style)
+            const animatedElements = document.querySelectorAll('.scroll-reveal');
+            if ("IntersectionObserver" in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            // observer.unobserve(entry.target); // Keep observing
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                animatedElements.forEach(el => {
+                    observer.observe(el);
+                });
+            } else {
+                animatedElements.forEach(el => el.classList.add('is-visible'));
+            }
+
+            // --- 3D Project Carousel Logic ---
+            const carouselContainer = document.querySelector('.project-carousel');
+            if (carouselContainer) {
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+
+                const projectData = [
+                    { name: "QuantumLeap AI", type: "Web Application", description: "A complex dashboard for an AI startup, featuring data visualization and user management.", stack: "React, Node.js, D3.js, Tailwind CSS", imageUrl: "https://placehold.co/400x600/1a1a1a/ffffff?text=QuantumLeap+AI" },
+                    { name: "Artisan Studio", type: "E-Commerce Website", description: "A beautiful and minimal e-commerce site for a bespoke pottery studio, built on Shopify.", stack: "Shopify Liquid, JavaScript, SCSS", imageUrl: "https://placehold.co/400x600/1a1a1a/ffffff?text=Artisan+Studio" },
+                    { name: "FutureVision", type: "Branding & Identity", description: "Complete brand identity and landing page for a next-gen tech conference.", stack: "Figma, Webflow, GSAP", imageUrl: "https://placehold.co/400x600/1a1a1a/ffffff?text=FutureVision" },
+                    { name: "InnovateIO", type: "Mobile App Design", description: "UI/UX design for a cross-platform mobile app aimed at remote team collaboration.", stack: "Figma, React Native (Design)", imageUrl: "https://placehold.co/400x600/1a1a1a/ffffff?text=InnovateIO" },
+                    { name: "TechCorp", type: "Corporate Website", description: "A professional and sleek corporate website redesign to improve brand positioning and lead gen.", stack: "Next.js, Sanity CMS, Vercel", imageUrl: "httpss://placehold.co/400x600/1a1a1a/ffffff?text=TechCorp" }
+                ];
+
+                let currentIndex = 0;
+                let cards = [];
+                let isDragging = false, startX = 0, currentTranslate = 0, prevTranslate = 0, deltaX = 0;
+
+                const nameEl = document.getElementById('project-name');
+                const typeEl = document.getElementById('project-type');
+                const descEl = document.getElementById('project-description');
+                const stackEl = document.getElementById('project-stack');
+
+                function loadCards() {
+                    projectData.forEach(project => {
+                        const card = document.createElement('div');
+                        card.classList.add('project-card');
+                        card.innerHTML = `
+                            <img src="${project.imageUrl}" alt="${project.name}" onerror="this.onerror=null;this.src='https://placehold.co/400x600/171E30/94a3b8?text=Image+Not+Found';">
+                            <div class="project-card-content">
+                                <h4>${project.name}</h4>
+                                <p>${project.type}</p>
+                            </div>
+                        `;
+                        carouselContainer.appendChild(card);
+                    });
+                    cards = document.querySelectorAll('.project-card');
+                    
+                    // Add drag event listeners to the first card (center)
+                    if(cards.length > 0) {
+                        cards[0].addEventListener('pointerdown', onPointerDown);
+                    }
+                    
+                    updateCarousel();
+                }
+
+                function updateCarousel() {
+                    cards.forEach((card, i) => {
+                        const pos = (i - currentIndex + projectData.length) % projectData.length;
+                        
+                        card.classList.remove('card-center', 'card-left', 'card-right', 'card-hide-left', 'card-hide-right');
+                        
+                        if (pos === 0) {
+                            card.classList.add('card-center');
+                            card.style.transform = `translateX(0) translateZ(0) rotateY(0)`;
+                            card.style.cursor = 'grab';
+                            card.addEventListener('pointerdown', onPointerDown);
+                        } else if (pos === 1) {
+                            card.classList.add('card-right');
+                            card.style.transform = `translateX(45%) translateZ(-200px) rotateY(-35deg)`;
+                            card.style.cursor = 'default';
+                            card.removeEventListener('pointerdown', onPointerDown);
+                        } else if (pos === (projectData.length - 1)) {
+                            card.classList.add('card-left');
+                            card.style.transform = `translateX(-45%) translateZ(-200px) rotateY(35deg)`;
+                            card.style.cursor = 'default';
+                            card.removeEventListener('pointerdown', onPointerDown);
+                        } else if (pos < (projectData.length - 1) && pos > 1) {
+                            card.classList.add('card-hide-right');
+                            card.style.transform = `translateX(70%) translateZ(-400px) rotateY(-45deg)`;
+                            card.style.cursor = 'default';
+                            card.removeEventListener('pointerdown', onPointerDown);
+                        } else {
+                            card.classList.add('card-hide-left');
+                             card.style.transform = `translateX(-70%) translateZ(-400px) rotateY(45deg)`;
+                            card.style.cursor = 'default';
+                            card.removeEventListener('pointerdown', onPointerDown);
+                        }
+                    });
+                    
+                    updateProjectDetails();
+                }
+                
+                function updateProjectDetails() {
+                    const currentProject = projectData[currentIndex];
+                    nameEl.textContent = currentProject.name;
+                    typeEl.textContent = currentProject.type;
+                    descEl.textContent = currentProject.description;
+                    stackEl.textContent = currentProject.stack;
+                }
+
+                function move(direction) {
+                    currentIndex = (currentIndex + direction + projectData.length) % projectData.length;
+                    updateCarousel();
+                }
+
+                function onPointerDown(e) {
+                    isDragging = true;
+                    startX = e.clientX;
+                    currentTranslate = 0; // Reset translate for this drag
+                    prevTranslate = 0;
+                    carouselContainer.style.transition = 'none'; // Disable transition for drag
+                    cards[currentIndex].style.transition = 'transform 0s'; // Disable transition for drag
+                    cards[currentIndex].style.cursor = 'grabbing';
+                    
+                    document.addEventListener('pointermove', onPointerMove);
+                    document.addEventListener('pointerup', onPointerUp);
+                }
+
+                function onPointerMove(e) {
+                    if (!isDragging) return;
+                    deltaX = e.clientX - startX;
+                    currentTranslate = prevTranslate + deltaX;
+                    
+                    // Apply live drag translation only to the center card
+                    cards[currentIndex].style.transform = `translateX(${currentTranslate}px) translateZ(0) rotateY(0)`;
+                }
+
+                function onPointerUp() {
+                    if (!isDragging) return;
+                    
+                    isDragging = false;
+                    document.removeEventListener('pointermove', onPointerMove);
+                    document.removeEventListener('pointerup', onPointerUp);
+
+                    cards[currentIndex].style.transition = 'transform 0.3s ease'; // Re-enable for snap back
+                    cards[currentIndex].style.cursor = 'grab';
+
+                    const swipeThreshold = carouselContainer.offsetWidth * 0.2; // 20% swipe to trigger move
+                    
+                    if (deltaX < -swipeThreshold) {
+                        move(1); // Swiped left
+                    } else if (deltaX > swipeThreshold) {
+                        move(-1); // Swiped right
+                    } else {
+                        // Snap back to center
+                        cards[currentIndex].style.transform = `translateX(0) translateZ(0) rotateY(0)`;
+                    }
+                    
+                    deltaX = 0;
+                    startX = 0;
+                    currentTranslate = 0;
+                    prevTranslate = 0;
+                }
+                
+                prevBtn.addEventListener('click', () => move(-1));
+                nextBtn.addEventListener('click', () => move(1));
+
+                loadCards();
+                lucide.createIcons(); // Render icons
+            }
+
+            // Contact form submission
+            const contactForm = document.getElementById('contact-form');
+            const formSuccess = document.getElementById('form-success');
+            const submitBtn = document.getElementById('form-submit-btn');
+
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    submitBtn.textContent = 'Sending...';
+                    submitBtn.disabled = true;
+
+                    // Simulate form submission
+                    setTimeout(() => {
+                        formSuccess.classList.remove('hidden');
+                        contactForm.reset();
+                        submitBtn.textContent = 'Send Message';
+                        submitBtn.disabled = false;
+                        
+                        // Hide success message after 5 seconds
+                        setTimeout(() => {
+                            formSuccess.classList.add('hidden');
+                        }, 5000);
+                        
+                    }, 1500);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
